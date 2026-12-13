@@ -121,10 +121,28 @@ def check(root, move, undo):
     return source, target
 
 
-def run(root, apply=False, undo=None):
+def validate_folder(root):
     root = root.resolve(strict=True)
     if not root.is_dir() or root == root.parent:
         raise ValueError("Choose a folder below the filesystem root")
+    return root
+
+
+def execute(root, ready, undo):
+    """Only move the files in the confirmed preview, checking each again."""
+    for move in ready:
+        try:
+            source, target = check(root, move, undo)
+            target.parent.mkdir(exist_ok=True)
+            move_exclusive(source, target)
+        except (OSError, ValueError) as error:
+            yield move, error
+        else:
+            yield move, None
+
+
+def run(root, apply=False, undo=None):
+    root = validate_folder(root)
     moves = read_journal(root, undo) if undo else list(discover(root))
     print(("APPLY" if apply else "PREVIEW") + (" UNDO" if undo else " SORT"))
     ready = []
@@ -142,14 +160,11 @@ def run(root, apply=False, undo=None):
         journal = write_journal(root, ready)
         print(f"Undo journal: {journal.name}")
     done = 0
-    for move in ready:
-        try:
-            source, target = check(root, move, undo)
-            target.parent.mkdir(exist_ok=True)
-            move_exclusive(source, target)
-            done += 1
-        except (OSError, ValueError) as error:
+    for move, error in execute(root, ready, undo):
+        if error:
             print(f"  FAILED {move.name!r}: {error}", file=sys.stderr)
+        else:
+            done += 1
     print(f"{done} moved, {len(ready) - done} failed")
     return int(done != len(ready))
 

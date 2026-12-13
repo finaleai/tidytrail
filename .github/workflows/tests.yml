@@ -16,3 +16,6 @@ jobs:
         with:
           python-version: "3.12"
       - run: python -m unittest -v
+      - name: Test desktop preview, sort and undo
+        if: runner.os == 'Windows'
+        run: python desktop.py --self-test

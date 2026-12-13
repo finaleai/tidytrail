@@ -16,7 +16,15 @@ PREVIEW SORT
 3 planned, 1 skipped
 ```
 
-## 两分钟试用
+## Windows 免安装版
+
+**[下载 TidyTrail for Windows x64](https://github.com/finaleai/tidytrail/releases/latest/download/TidyTrail-Windows-x64.exe)** · [查看所有版本和校验文件](https://github.com/finaleai/tidytrail/releases)
+
+双击 `TidyTrail-Windows-x64.exe`，无需安装 Python。点击「选择文件夹」预览清单，核对后点击「开始整理」并确认。窗口只处理预览中列出的待处理文件。若要恢复，点击「撤销上次整理…」并确认。重新打开程序后，可以通过「打开撤销记录」选择原目录中的 `.tidytrail-*.json`。
+
+程序未做代码签名。可用 PowerShell 运行 `Get-FileHash .\TidyTrail-Windows-x64.exe -Algorithm SHA256`，与发布页的 `SHA256SUMS.txt` 比对。
+
+## 命令行版试用
 
 安装 Python 3.12 或更高版本。下载 [tidytrail.py](https://github.com/finaleai/tidytrail/raw/main/tidytrail.py)，在脚本所在目录打开 PowerShell。建议先用下面的空白样例体验完整流程。
 
