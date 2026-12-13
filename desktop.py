@@ -6,6 +6,7 @@ from pathlib import Path
 from tkinter import filedialog, messagebox, ttk
 
 import tidytrail as core
+from extract_ui import ExtractPanel
 
 
 INK, MUTED, TEAL, PAPER = "#182f40", "#526879", "#00675d", "#f4f7f9"
@@ -29,9 +30,7 @@ class Desktop:
         self.window = window
         self.folder = self.journal = self.last_journal = None
         self.ready = {}
-        window.title("TidyTrail · 文件整理")
         window.configure(bg=PAPER, padx=24, pady=20)
-        window.minsize(740, 460)
         window.columnconfigure(0, weight=1)
         window.rowconfigure(3, weight=1)
 
@@ -47,10 +46,10 @@ class Desktop:
 
         bar = tk.Frame(window, bg=PAPER)
         bar.grid(row=0, column=0, sticky="ew")
-        label(bar, "TidyTrail", 19, TEAL, True).pack(side="left")
+        label(bar, "原地整理", 17, TEAL, True).pack(side="left")
         button(bar, "选择文件夹", self.choose, True).pack(side="right")
         button(bar, "打开撤销记录", self.open_journal).pack(side="right", padx=10)
-        self.location = label(window, "选择要整理的文件夹，先预览再确认。只处理第一层文件。", color=MUTED)
+        self.location = label(window, "此模式会移动第一层的所有已知类型文件。只想复制部分类型，请切换到「提取文件」。", color=MUTED)
         self.location.configure(wraplength=680, justify="left")
         self.location.grid(row=1, column=0, sticky="ew", pady=(10, 18))
         self.summary = label(window, "移动预览", 12, bold=True)
@@ -183,12 +182,46 @@ def smoke_test(app):
         assert sample.read_bytes() == b"example"
 
 
+def build_ui(root):
+    root.title("TidyTrail 1.1 · 文件提取与整理")
+    root.minsize(880, 560)
+    style = ttk.Style(root)
+    style.theme_use("clam")
+    style.configure(".", font=(FONT, 10), background=PAPER, foreground=INK)
+    style.configure("TNotebook", borderwidth=0)
+    style.configure("TNotebook.Tab", padding=(24, 10), font=(FONT, 11, "bold"))
+    style.map("TNotebook.Tab", background=[("selected", TEAL)], foreground=[("selected", "white")])
+    style.configure("TButton", padding=(10, 6), background="#e0e9ef", borderwidth=0)
+    style.configure("Primary.TButton", background=TEAL, foreground="white", font=(FONT, 10, "bold"))
+    style.map("Primary.TButton", background=[("disabled", "#dce5ea"), ("active", "#00554e")],
+              foreground=[("disabled", "#5a717e")])
+    style.configure("Title.TLabel", font=(FONT, 17, "bold"), foreground=TEAL)
+    style.configure("Summary.TLabel", font=(FONT, 11, "bold"))
+    style.configure("Muted.TLabel", foreground=MUTED)
+    style.configure("Treeview", fieldbackground="white", background="white")
+    style.configure("Treeview.Heading", padding=(6, 6), background="#e0e9ef")
+    tabs = ttk.Notebook(root)
+    tabs.pack(fill="both", expand=True)
+    first = ttk.Frame(tabs, padding=(22, 14))
+    second = tk.Frame(tabs)
+    tabs.add(first, text="提取文件 · 复制")
+    tabs.add(second, text="原地整理 · 移动与撤销")
+    organizer = Desktop(second)
+    extractor = ExtractPanel(first)
+    root.protocol("WM_DELETE_WINDOW", extractor.close)
+    return extractor, organizer
+
+
 if __name__ == "__main__":
     root = tk.Tk()
-    if sys.argv[1:] == ["--self-test"]:
+    testing = sys.argv[1:] == ["--self-test"]
+    if testing:
         root.withdraw()
-        smoke_test(Desktop(root))
-        root.destroy()
+    extractor, organizer = build_ui(root)
+    if testing:
+        from extract_ui import smoke_extraction
+        smoke_test(organizer)
+        smoke_extraction(extractor)
+        extractor.close()
     else:
-        Desktop(root)
         root.mainloop()

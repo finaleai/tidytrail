@@ -1,9 +1,28 @@
-# TidyTrail  ·  可撤销的文件整理工具
+# TidyTrail 1.1 · 文件提取与整理
 
 [![Tests](https://github.com/finaleai/tidytrail/actions/workflows/tests.yml/badge.svg)](https://github.com/finaleai/tidytrail/actions/workflows/tests.yml)
 ![Python](https://img.shields.io/badge/Python-3.12%2B-306998)
 
-把下载目录里的照片、文档、压缩包等按类型归档。先看移动清单，加上 `--apply` 才会改动文件。全程在本地运行，只用 Python 标准库。
+**[下载 Windows x64 免安装版](https://github.com/finaleai/tidytrail/releases/latest/download/TidyTrail-Windows-x64.exe)** · [版本说明与 SHA-256 校验文件](https://github.com/finaleai/tidytrail/releases/latest)
+
+双击 `TidyTrail-Windows-x64.exe` 即可运行。默认打开「提取文件 · 复制」，可以一次性收集多个子目录的 PDF、图片等文件，也可以持续提取。想移动原件时，请切换到「原地整理 · 移动与撤销」。
+
+## 把子文件夹里的 PDF 和图片集中到一起
+
+1. 在「提取文件 · 复制」中点击「选择文件夹」，选中包含原件的目录，例如 `D:\资料`。
+2. 默认勾选「PDF」「图片」和「包含子文件夹」。只提取 PDF 时取消「图片」。还有其他文档、表格与数据、音视频和压缩包可选，也可输入自定义扩展名，如 `psd, dwg`。
+3. 默认输出为 `D:\资料\TidyTrail 提取`。用「更改位置」可选择独立的输出文件夹。每次重新选择来源都会重置为默认输出。
+4. 核对预览，点击「提取一次」并确认。PDF 集中在输出目录的 `PDF` 中，图片在 `Images` 中，其他自定义类型在 `Custom` 中。点击「打开输出位置」即可查看。
+
+提取只复制文件。不同位置的同名原件会依次编号，如 `图.jpg`、`图 (2).jpg`。已存在的相同副本会跳过。输出目录、隐藏项和目录链接会跳过。按扩展名判断类型，不读取 PDF 内部的嵌入图片，也不解压压缩包。复制结果可直接在输出目录管理，原地整理的撤销功能仅用于移动操作。
+
+### 持续提取
+
+如需持续收集新文件，确认预览后点「持续提取…」。程序每 15 秒再次检查，匹配文件在相邻两轮中大小、修改时间和文件标识不变后才复制。第一批通常约 15 秒后开始，后来新增的通常需 15–30 秒，另加扫描和复制时间。开始前建议让大文件完成下载。点击「停止持续提取」或关闭窗口即可停止后续扫描，当前批次会完成。程序不会注册开机启动或在关闭后继续运行。
+
+## 原地整理与命令行
+
+原地整理按预设规则移动第一层文件，PDF 在此模式下归入 Documents。命令行版默认只预览，加上 `--apply` 才会改动文件。
 
 **TidyTrail** sorts a single folder by extension. Preview by default, skip name conflicts, and undo a batch with its local journal.
 
@@ -18,11 +37,9 @@ PREVIEW SORT
 
 ## Windows 免安装版
 
-**[下载 TidyTrail for Windows x64](https://github.com/finaleai/tidytrail/releases/latest/download/TidyTrail-Windows-x64.exe)** · [查看所有版本和校验文件](https://github.com/finaleai/tidytrail/releases)
+双击 `TidyTrail-Windows-x64.exe`，无需安装 Python。切到「原地整理 · 移动与撤销」，点击「选择文件夹」预览清单，核对后点击「开始整理」并确认。窗口只处理预览中列出的待处理文件。若要恢复，点击「撤销上次整理…」并确认。重新打开程序后，可以通过「打开撤销记录」选择原目录中的 `.tidytrail-*.json`。
 
-双击 `TidyTrail-Windows-x64.exe`，无需安装 Python。点击「选择文件夹」预览清单，核对后点击「开始整理」并确认。窗口只处理预览中列出的待处理文件。若要恢复，点击「撤销上次整理…」并确认。重新打开程序后，可以通过「打开撤销记录」选择原目录中的 `.tidytrail-*.json`。
-
-程序未做代码签名。可用 PowerShell 运行 `Get-FileHash .\TidyTrail-Windows-x64.exe -Algorithm SHA256`，与发布页的 `SHA256SUMS.txt` 比对。
+程序未做代码签名。在下载目录用 PowerShell 运行 `Get-FileHash .\TidyTrail-Windows-x64.exe -Algorithm SHA256`，与同一版本发布页的 `SHA256SUMS.txt` 比对。
 
 ## 命令行版试用
 

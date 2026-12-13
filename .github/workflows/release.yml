@@ -24,7 +24,7 @@ jobs:
         run: 'python -m pip install --only-binary=:all: pyinstaller==6.22.3'
       - name: Build portable Windows app
         run: python -m PyInstaller --onefile --windowed --noupx --name TidyTrail-Windows-x64 desktop.py
-      - name: Test packaged preview, sort and undo
+      - name: Test packaged extraction, monitoring, sorting and undo
         timeout-minutes: 2
         run: |
           $process = Start-Process -FilePath .\dist\TidyTrail-Windows-x64.exe -ArgumentList '--self-test' -WindowStyle Hidden -PassThru -Wait
@@ -40,9 +40,10 @@ jobs:
           ## Windows 64 位免安装版
           下载 **$file**，双击运行，无需安装 Python。
 
-          1. 选择文件夹，检查待移动和跳过的文件。
-          2. 点击「开始整理」并确认。只处理当前目录的第一层文件，不覆盖同名目标。
-          3. 需要恢复时，点击「撤销上次整理…」。重启后可打开原目录中的 .tidytrail-*.json 记录。
+          - **提取一次**：选择来源和输出位置，按类型集中复制文件，保留原件。默认勾选 PDF、图片和子文件夹，也支持自定义扩展名。
+          - **持续提取**：开启后每 15 秒检查一次，连续两轮未变化的匹配文件才会复制。关闭窗口即停止后续扫描。
+          - **重名处理**：提取时跳过已有相同副本，同名不同内容自动编号。
+          - **原地整理**：在第二个标签页按类型移动第一层文件，仍可用原目录的 .tidytrail-*.json 记录撤销移动。
 
           此版本未做代码签名。请从本仓库下载，首次使用建议先在样例目录试用。
 
